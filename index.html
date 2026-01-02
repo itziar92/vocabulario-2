@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>西语单词记忆卡片 - 第二组</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #3949ab 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            overflow-x: hidden;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 15px;
+            width: 100%;
+            max-width: 800px;
+            padding: 15px;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(90deg, #ffeb3b, #ff9800);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        .progress-container {
+            width: 100%;
+            max-width: 520px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(5px);
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            color: white;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50, #8bc34a);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 4px;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .card-scene {
+            width: 100%;
+            max-width: 520px;
+            height: 380px;
+            perspective: 1000px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            overflow: hidden;
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+            color: #333;
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            transform: rotateY(180deg);
+            overflow-y: auto;
+            justify-content: flex-start;
+        }
+
+        .word {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-align: center;
+            color: #1a237e;
+        }
+
+        .hint {
+            font-size: 1rem;
+            color: #666;
+            font-style: italic;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .word-info {
+            width: 100%;
+        }
+
+        .word-info h2 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-align: center;
+            color: #ffeb3b;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        .part-of-speech {
+            display: inline-block;
+            background-color: #4caf50;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .meaning {
+            font-size: 1.1rem;
+            line-height: 1.5;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .examples {
+            width: 100%;
+        }
+
+        .example {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-left: 3px solid #ff9800;
+            font-size: 0.95rem;
+        }
+
+        .example span {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #ffeb3b;
+            font-size: 0.9rem;
+        }
+
+        .example p {
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            min-width: 160px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #ff9800, #ff5722);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(90deg, #2196f3, #0d47a1);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn i {
+            font-size: 1.2rem;
+        }
+
+        .instructions {
+            color: white;
+            text-align: center;
+            margin-top: 20px;
+            max-width: 520px;
+            line-height: 1.5;
+            font-size: 0.9rem;
+            opacity: 0.9;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+
+        .instructions i {
+            color: #ffeb3b;
+            margin: 0 4px;
+        }
+
+        .word-count {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: rgba(0, 0, 0, 0.3);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .card-icon {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            color: #1a237e;
+            opacity: 0.8;
+        }
+
+        /* ✅ 打卡区样式 */
+        #checkin-box {
+            display: none;
+            margin-top: 20px;
+            background: rgba(76, 175, 80, 0.2);
+            border: 2px dashed #4caf50;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            color: #fff;
+            max-width: 520px;
+            width: 100%;
+            animation: fadeIn 0.5s ease;
+        }
+
+        #checkin-code {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 15px 0;
+            letter-spacing: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            color: #ffeb3b;
+        }
+
+        #checkin-box h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #ffeb3b;
+        }
+
+        #checkin-box p {
+            margin-bottom: 5px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .card-scene {
+                height: 400px;
+                max-width: 500px;
+            }
+            
+            .word {
+                font-size: 2.5rem;
+            }
+            
+            .word-info h2 {
+                font-size: 1.8rem;
+            }
+            
+            .btn {
+                min-width: 140px;
+                padding: 10px 20px;
+                font-size: 0.95rem;
+            }
+            
+            .card-face {
+                padding: 20px;
+            }
+            
+            .progress-container {
+                max-width: 500px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .card-scene {
+                height: 420px;
+                max-width: 95%;
+            }
+            
+            .word {
+                font-size: 2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+            
+            .btn {
+                width: 90%;
+                max-width: 250px;
+            }
+            
+            .instructions {
+                font-size: 0.85rem;
+                padding: 10px;
+            }
+            
+            #checkin-code {
+                font-size: 1.5rem;
+                padding: 12px;
+            }
+        }
+
+        @media (max-height: 700px) {
+            .card-scene {
+                height: 350px;
+            }
+            
+            .header {
+                margin-bottom: 10px;
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .instructions {
+                margin-top: 15px;
+                padding: 10px;
+            }
+        }
+
+        /* 滚动条样式 */
+        .card-back::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .card-back::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        .card-back::-webkit-scrollbar-thumb {
+            background: #ff9800;
+            border-radius: 3px;
+        }
+
+        .card-back::-webkit-scrollbar-thumb:hover {
+            background: #ff5722;
+        }
+
+        /* 动画 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .completed .progress-fill {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1><i class="fas fa-language"></i> 西语单词记忆卡片 - 第二组</h1>
+        <p>完成全部22个单词后即可生成打卡码</p>
+    </div>
+
+    <div class="progress-container" id="progress-container">
+        <div class="progress-info">
+            <span>学习进度</span>
+            <span id="current-count">0</span> / <span id="total-count">22</span>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card-scene">
+            <div class="card" id="card">
+                <div class="card-face card-front">
+                    <div class="card-icon">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <div class="word" id="word-front">¡Hola!</div>
+                    <div class="hint">点击卡片翻转查看释义和例句</div>
+                </div>
+                <div class="card-face card-back">
+                    <div class="word-count" id="word-count">1/22</div>
+                    <div class="word-info">
+                        <h2 id="word-back"></h2>
+                        <div class="part-of-speech" id="part-of-speech"></div>
+                        <div class="meaning" id="meaning"></div>
+                        <div class="examples" id="examples"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-primary" id="flip-btn">
+                <i class="fas fa-sync-alt"></i> 翻转卡片
+            </button>
+            <button class="btn btn-secondary" id="next-btn">
+                <i class="fas fa-random"></i> 随机下一个
+            </button>
+        </div>
+    </div>
+
+    <div class="instructions">
+        <p><i class="fas fa-lightbulb"></i> <strong>使用提示：</strong> 点击卡片或"翻转卡片"按钮查看单词详细信息。"随机下一个"按钮会随机显示新单词。完成所有22个单词后，将自动生成打卡码。</p>
+        <p><i class="fas fa-keyboard"></i> <strong>快捷键：</strong> 空格键翻转卡片，回车键切换单词</p>
+    </div>
+
+    <!-- ✅ 打卡区 -->
+    <div id="checkin-box">
+        <h3>🎉 恭喜！学习完成</h3>
+        <p>您已成功学习全部22个西语单词</p>
+        <p>你的打卡码是：</p>
+        <div id="checkin-code"></div>
+        <p style="font-size:.85rem;">请截图或复制此代码提交作业</p>
+    </div>
+
+    <script>
+        // 单词数据 - 第二组22个单词
+        const words = [
+            {
+                word: "descubrir",
+                pos: "tr./prnl.",
+                meaning: "1. 发现（未知的事物、地方、真理等）<br>2. 揭露，揭发（秘密、阴谋）<br>3. 露出，暴露（覆盖物下的东西）<br>4. 脱帽致敬（自复形式）",
+                examples: [
+                    "Colón descubrió América en 1492. (哥伦布于1492年发现了美洲。)",
+                    "La investigación descubrió irregularidades financieras en la empresa. (调查揭露了该公司财务上的违规行为。)",
+                    "Tras años de búsqueda, no solo descubrió las ruinas, sino que también se descubrió a sí mismo como un arqueólogo. (经过多年的寻找，他不仅发现了遗迹，也发现了自己原来是一个考古学家。)"
+                ]
+            },
+            {
+                word: "permanecer",
+                pos: "intr.",
+                meaning: "1. 停留，待在（某处）<br>2. 保持，维持（某种状态）<br>3. 持续存在，留存",
+                examples: [
+                    "Permaneció en casa todo el fin de semana. (他整个周末都待在家里。)",
+                    "A pesar del escándalo, su reputación permaneció intacta. (尽管有丑闻，他的声誉依然完好无损。)",
+                    "Aunque las civilizaciones desaparecieron, la pirámide permanece, desafiando al tiempo. (尽管文明消失，但金字塔依然矗立，挑战着时间。)"
+                ]
+            },
+            {
+                word: "fuerte",
+                pos: "adj./adv./m.",
+                meaning: "1. 强壮的，有力的（人、动物）<br>2. 牢固的，结实的（物体）<br>3. 强烈的，剧烈的（情感、气味、光线等）<br>4. 能力强的，擅长的<br>5. 用力地，强烈地（副词）<br>6. 堡垒，要塞；长处（名词）",
+                examples: [
+                    "Necesitas una cuerda fuerte para escalar. (你需要一根结实的绳子来攀岩。)",
+                    "Su argumento más fuerte es la evidencia científica. (他最有力的论据是所提出的科学证据。)",
+                    "A pesar del golpe fuerte, la pequeña empresa se hizo fuerte en el mercado local. (尽管打击沉重，这家小企业却在当地市场站稳了脚跟。)"
+                ]
+            },
+            {
+                word: "seguro, ra",
+                pos: "adj./m.",
+                meaning: "1. 安全的，无风险的<br>2. 确定的，肯定的<br>3. 可靠的，稳固的<br>4. 自信的，有把握的<br>5. 保险；保险单；安全装置",
+                examples: [
+                    "Este barrio es muy seguro por la noche. (这个街区晚上很安全。)",
+                    "¿Estás seguro de que cerraste la puerta con llave? (你确定你锁门了吗？)",
+                    "A buen seguro, la firma del nuevo tratado representa el paso más seguro hacia la estabilidad. (可以肯定的是，新条约的签署是为稳定迈出的最可靠一步。)"
+                ]
+            },
+            {
+                word: "explorar",
+                pos: "tr.",
+                meaning: "1. 勘探，勘察（地区、地域）<br>2. 探索，探究（可能性、选择、想法等）<br>3. （医学）检查，探查（身体部位）<br>4. 试探，探询（某人的意图或感受）",
+                examples: [
+                    "Los aventureros exploraron la isla desierta en busca de agua. (冒险家们探索了荒岛以寻找水源。)",
+                    "Antes de decidir, debemos explorar todas las alternativas disponibles. (在决定之前，我们必须探究所有可用的替代方案。)",
+                    "La misión buscaba explorar los confines del sistema solar y los límites de la resistencia humana. (这次任务旨在探索太阳系的边缘和人类耐力的极限。)"
+                ]
+            },
+            {
+                word: "mágico, ca",
+                pos: "adj.",
+                meaning: "1. 有魔法的，魔幻的（与巫术、超自然相关）<br>2. 神奇的，不可思议的（产生非凡效果或感觉）<br>3. （时刻、场所）迷人的，极美的",
+                examples: [
+                    "El hechicero usó una varita mágica. (巫师使用了一根魔法棒。)",
+                    "El atardecer sobre el mar creaba una atmósfera mágica que nos dejó sin palabras. (海上的日落营造出一种神奇的、让我们无言以对的氛围。)",
+                    "Lo verdaderamente mágico de su obra radica en cómo convierte las experiencias cotidianas en universos simbólicos. (他作品真正神奇的地方在于如何将日常体验转化为充满意义的象征性宇宙。)"
+                ]
+            },
+            {
+                word: "construir",
+                pos: "tr.",
+                meaning: "1. 建造，建筑（房屋、道路等具体物体）<br>2. 建立，构建（系统、理论、关系等抽象事物）<br>3. 拼搭，组装（模型等）",
+                examples: [
+                    "Van a construir un nuevo hospital en el centro. (他们将在市中心建造一家新医院。)",
+                    "La confianza se construye día a día con acciones honestas. (信任是通过每一天的诚实行为逐渐建立起来的。)",
+                    "La teoría que logró construir revolucionó su campo de estudio y sirvió para construir un nuevo paradigma. (他成功构建出的理论彻底改变了他的研究领域，并为构建新范式提供了基础。)"
+                ]
+            },
+            {
+                word: "definitivo, va",
+                pos: "adj.",
+                meaning: "1. 确定的，最终的，决定性的<br>2. 永久的，不可撤销的<br>3. 最佳的，最完善的（口语）",
+                examples: [
+                    "Esta es mi respuesta definitiva, no la voy a cambiar. (这是我的最终答复，我不会改变。)",
+                    "En definitiva, el éxito del proyecto depende del trabajo en equipo. (总之，项目的成功取决于团队合作。)",
+                    "El fallo del tribunal supremo es definitivo e inapelable, poniendo un punto y final al litigio. (最高法院的裁决是最终且不可上诉的，为诉讼画上了句号。)"
+                ]
+            },
+            {
+                word: "cooperación",
+                pos: "f.",
+                meaning: "1. 合作，协作<br>2. 配合，协助",
+                examples: [
+                    "El proyecto se logró gracias a la cooperación de todos los departamentos. (这个项目得益于所有部门的合作才得以完成。)",
+                    "Los dos países firmaron un acuerdo de cooperación en el ámbito de la investigación científica. (两国签署了一份科学研究领域的合作协议。)",
+                    "La eficacia de la ayuda humanitaria depende de una cooperación sincera entre organizaciones locales e internacionales. (人道主义援助的效力取决于本地组织和国际组织之间真诚的合作。)"
+                ]
+            },
+            {
+                word: "estructura",
+                pos: "f.",
+                meaning: "1. 结构，构造（物理或抽象事物的组织方式）<br>2. 框架，骨架（建筑的）<br>3. 机构，组织",
+                examples: [
+                    "La estructura del puente es muy sólida. (这座桥的结构非常坚固。)",
+                    "El ensayo carece de una estructura clara, lo que dificulta seguir su argumento. (这篇论文缺乏清晰的结构，导致很难跟上其论点。)",
+                    "Cualquier reforma política profunda debe comenzar por modificar la estructura de poder subyacente. (任何深刻的政治改革都必须从改变其背后的权力结构开始。)"
+                ]
+            },
+            {
+                word: "unir",
+                pos: "tr.",
+                meaning: "1. 连接，接合（具体物体）<br>2. 联合，团结（人、组织、力量等）<br>3. 合并，结合（想法、品质等）<br>4. 兼备，同时具有（两种特性）",
+                examples: [
+                    "Une los dos cables para completar el circuito. (连接这两根电线以完成电路。)",
+                    "La pasión por la música une a personas de culturas muy diferentes. (对音乐的热情将来自不同文化的人们联系在一起。)",
+                    "El tratado buscaba unir económicamente a las naciones y unir sus destinos políticos. (该条约旨在经济上联合各签署国，更想将它们的政治命运联结在一起。)"
+                ]
+            },
+            {
+                word: "gesto",
+                pos: "m.",
+                meaning: "1. 表情，神情（尤指面部表情）<br>2. 手势，姿势<br>3. （友好的）姿态，举动<br>4. （文艺作品中的）风格，笔法",
+                examples: [
+                    "Hizo un gesto de desaprobación con la cabeza. (他做了一个摇头表示不赞成的手势。)",
+                    "Su gesto de ofrecerme su abrigo en la lluvia fue un acto de amabilidad que nunca olvidaré. (下雨时他把外套给我的那个举动，是我永远不会忘记的善意。)",
+                    "Con un simple gesto de la mano, el actor logró transmitir más sobre la despedida que todas las palabras del guion. (那位演员仅仅通过一个简单的手势，就比剧本中所有台词都更成功地传达了离别之情。)"
+                ]
+            },
+            {
+                word: "caminar",
+                pos: "intr./tr./m.",
+                meaning: "1. 步行，走路（强调'行走'的动作）<br>2. 走（某段路），在...上行走<br>3. 走路，步行（方式或状态）",
+                examples: [
+                    "Prefiero caminar al trabajo en vez de tomar el autobús. (我宁愿步行上班，而不是坐公交车。)",
+                    "Caminó todo el sendero de montaña sin mostrar fatiga. (他走完了整个山路，没有表现出丝毫疲惫。)",
+                    "Su lento caminar por el pasillo parecía simbolizar el arduo camino personal que había tenido que recorrer. (他在走廊里缓慢的步态，似乎象征着他必须走过的艰难个人道路。)"
+                ]
+            },
+            {
+                word: "accesible",
+                pos: "adj.",
+                meaning: "1. 易接近的，可进入的（物理上）<br>2. 易懂的，平易近人的（内容、语言、人）<br>3. 可获得的，可实现的（价格、机会）<br>4. （为残疾人设计的）无障碍的",
+                examples: [
+                    "La información debe ser accesible para todos los ciudadanos. (信息应该对所有公民开放/易于获取。)",
+                    "A pesar de su fama, el escritor siempre se mostró como una persona muy accesible. (尽管名声在外，这位作家总是表现得非常平易近人。)",
+                    "El principal desafío era garantizar que los beneficios fueran accesibles para las comunidades más remotas. (主要挑战在于确保其成果能让最偏远的社区也能获得。)"
+                ]
+            },
+            {
+                word: "efectivo, va",
+                pos: "adj./m.",
+                meaning: "1. 有效的，奏效的<br>2. 实际的，事实上的（非名义上的）<br>3. （军队等）有战斗力的，现役的<br>4. 现金，现款<br>5. （军队的）兵员，兵力",
+                examples: [
+                    "Esta crema es muy efectiva para las quemaduras solares. (这款药膏对晒伤非常有效。)",
+                    "¿Aceptan pago con tarjeta o solo en efectivo? (你们接受刷卡还是只收现金？)",
+                    "Para que una ley sea realmente efectiva, no basta con su promulgación; debe ir acompañada de mecanismos de aplicación. (要使一部法律真正有效，仅颁布是不够的；它还必须辅以执行机制。)"
+                ]
+            },
+            {
+                word: "comprobar",
+                pos: "tr.",
+                meaning: "1. 证实，确认（通过证据或检查）<br>2. 检查，检验（功能、状态、真实性等）<br>3. 发现，觉察（常带惊讶或意外）",
+                examples: [
+                    "Comprueba que la puerta esté cerrada antes de salir. (出门前检查一下门是否锁好。)",
+                    "Los investigadores pudieron comprobar la hipótesis tras analizar los datos recogidos. (研究人员在分析收集到的数据后，证实了该假设。)",
+                    "Al comprobar minuciosamente los documentos históricos, se invalidó la teoría predominante. (在仔细核查历史文件后，主流理论被推翻了。)"
+                ]
+            },
+            {
+                word: "etapa",
+                pos: "f.",
+                meaning: "1. 阶段，时期（发展、生命、过程的）<br>2. （旅程中的）段，站<br>3. （体育比赛，如自行车赛的）赛段",
+                examples: [
+                    "La adolescencia es una etapa crucial en la vida. (青春期是人生的一个关键阶段。)",
+                    "El proyecto se llevará a cabo por etapas para asegurar su calidad. (该项目将分阶段实施以确保质量。)",
+                    "Cada etapa del largo proceso de paz estuvo marcada por obstáculos que parecían insuperables. (和平进程的每个漫长阶段都充满了看似不可逾越的障碍。)"
+                ]
+            },
+            {
+                word: "requerir",
+                pos: "tr.",
+                meaning: "1. 需要，要求（必要条件）<br>2. 正式要求，责令（尤指官方或法律程序）<br>3. 召唤，请求（某人做某事）",
+                examples: [
+                    "Este procedimiento requiere mucha atención al detalle. (这个流程需要非常注重细节。)",
+                    "La ley requiere que todos los ciudadanos paguen sus impuestos. (法律要求所有公民纳税。)",
+                    "La magnitud del desastre natural requería no solo de una respuesta inmediata, sino también del despliegue de recursos logísticos. (这场自然灾害的严重程度不仅需要即时响应，还需要调动物流资源。)"
+                ]
+            },
+            {
+                word: "demostrar",
+                pos: "tr.",
+                meaning: "1. 证明，论证（通过逻辑、证据）<br>2. 表明，显示（情感、品质、能力）<br>3. 演示，示范（如何做某事）",
+                examples: [
+                    "El científico demostró su teoría con un experimento simple. (科学家用一个简单的实验证明了他的理论。)",
+                    "Durante la crisis, demostró una gran serenidad y capacidad de liderazgo. (在危机期间，他展现了极大的沉着和领导能力。)",
+                    "Para refutar la acusación, no bastaba con declarar su inocencia; tenía que demostrar de manera irrefutable. (要驳斥指控，仅声明自己无辜是不够的；他必须无可辩驳地证明。)"
+                ]
+            },
+            {
+                word: "contribuir",
+                pos: "intr./tr.",
+                meaning: "1. 贡献，出力（与 a 连用）<br>2. 有助于，促成（与 a 连用）<br>3. 缴纳（款项），捐（款）",
+                examples: [
+                    "Todos debemos contribuir a proteger el medio ambiente. (我们都应该为保护环境出力。)",
+                    "La falta de ejercicio puede contribuir al desarrollo de problemas de salud. (缺乏运动可能助长健康问题的发生。)",
+                    "Su investigación no solo contribuyó significativamente al avance de la biología molecular, sino que también contribuyó a sentar las bases éticas. (他的研究不仅为分子生物学的进步做出了重大贡献，也有助于奠定伦理基础。)"
+                ]
+            },
+            {
+                word: "fortalecer",
+                pos: "tr./prnl.",
+                meaning: "1. 加强，巩固（力量、机构、关系等）<br>2. 增强（体质、信心）<br>3. 变强壮；得到加强（自复形式）",
+                examples: [
+                    "El ejercicio regular fortalece el sistema inmunológico. (定期锻炼能增强免疫系统。)",
+                    "La experiencia le sirvió para fortalecer su carácter y su determinación. (这段经历帮助他磨练了性格，坚定了决心。)",
+                    "El diálogo intercultural puede fortalecer la identidad propia al tiempo que fomenta el respeto mutuo. (跨文化对话能在促进相互尊重的同时加强自身认同。)"
+                ]
+            },
+            {
+                word: "prolongar",
+                pos: "tr./prnl.",
+                meaning: "1. 延长，拉长（时间、空间）<br>2. 延期，推迟（期限）<br>3. 延长，持续；延伸（自复形式）",
+                examples: [
+                    "La lluvia prolongó nuestro viaje por varias horas. (下雨使我们的旅程延长了好几个小时。)",
+                    "Las negociaciones se prolongaron más de lo esperado debido a desacuerdos fundamentales. (由于存在根本分歧，谈判拖延得比预期更久。)",
+                    "El legado de su pensamiento logró prolongarse a través de los siglos, influyendo en movimientos sociales. (他思想的遗产成功延续了数个世纪，影响了社会运动。)"
+                ]
+            }
+        ];
+
+        // DOM 元素
+        const card = document.getElementById('card');
+        const wordFront = document.getElementById('word-front');
+        const wordBack = document.getElementById('word-back');
+        const partOfSpeech = document.getElementById('part-of-speech');
+        const meaning = document.getElementById('meaning');
+        const examplesContainer = document.getElementById('examples');
+        const flipBtn = document.getElementById('flip-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const currentCount = document.getElementById('current-count');
+        const totalCount = document.getElementById('total-count');
+        const progressFill = document.getElementById('progress-fill');
+        const wordCount = document.getElementById('word-count');
+        const progressContainer = document.getElementById('progress-container');
+        const checkinBox = document.getElementById('checkin-box');
+        const checkinCode = document.getElementById('checkin-code');
+
+        // 状态变量
+        let usedIndices = new Set();
+        let currentIndex = -1;
+        const totalWords = words.length;
+        totalCount.textContent = totalWords;
+
+        // 生成打卡码
+        function generateCheckinCode() {
+            const date = new Date().toISOString().slice(0,10).replace(/-/g,"");
+            const random = Math.random().toString(36).substr(2,4).toUpperCase();
+            return `ESP2-${date}-${random}`;
+        }
+
+        // 初始化
+        function init() {
+            // 显示第一个单词
+            getRandomWord();
+            
+            // 更新进度
+            updateProgress();
+        }
+
+        // 获取随机单词
+        function getRandomWord() {
+            // 如果所有单词都已显示，重置
+            if (usedIndices.size >= totalWords) {
+                usedIndices.clear();
+            }
+            
+            // 获取一个未使用的随机索引
+            let newIndex;
+            do {
+                newIndex = Math.floor(Math.random() * totalWords);
+            } while (usedIndices.has(newIndex) && usedIndices.size < totalWords);
+            
+            // 添加到已使用集合
+            usedIndices.add(newIndex);
+            currentIndex = newIndex;
+            
+            // 更新卡片正面
+            updateCardFront();
+            
+            // 确保卡片翻回正面
+            card.classList.remove('flipped');
+            
+            // 更新进度
+            updateProgress();
+        }
+
+        // 更新卡片正面
+        function updateCardFront() {
+            const currentWord = words[currentIndex];
+            wordFront.textContent = currentWord.word;
+            
+            // 更新单词计数显示
+            wordCount.textContent = `${usedIndices.size}/${totalWords}`;
+        }
+
+        // 更新卡片背面
+        function updateCardBack() {
+            const currentWord = words[currentIndex];
+            wordBack.textContent = currentWord.word;
+            partOfSpeech.textContent = currentWord.pos;
+            meaning.innerHTML = currentWord.meaning;
+            
+            // 清空并添加例句
+            examplesContainer.innerHTML = '';
+            currentWord.examples.forEach((example, index) => {
+                const difficulty = index === 0 ? "初级" : index === 1 ? "中级" : "高级";
+                const exampleDiv = document.createElement('div');
+                exampleDiv.className = 'example';
+                exampleDiv.innerHTML = `<span>例句 (${difficulty})</span><p>${example}</p>`;
+                examplesContainer.appendChild(exampleDiv);
+            });
+        }
+
+        // 更新进度条
+        function updateProgress() {
+            const progress = (usedIndices.size / totalWords) * 100;
+            progressFill.style.width = `${progress}%`;
+            currentCount.textContent = usedIndices.size;
+            
+            // 检查是否完成所有单词
+            if (usedIndices.size === totalWords) {
+                // 显示打卡码
+                if (!checkinCode.textContent) {
+                    checkinCode.textContent = generateCheckinCode();
+                    checkinBox.style.display = 'block';
+                    progressContainer.classList.add('completed');
+                }
+            }
+        }
+
+        // 翻转卡片
+        function flipCard() {
+            // 如果是翻到背面，先更新背面内容
+            if (!card.classList.contains('flipped')) {
+                updateCardBack();
+            }
+            card.classList.toggle('flipped');
+        }
+
+        // 事件监听
+        flipBtn.addEventListener('click', flipCard);
+        
+        card.addEventListener('click', flipCard);
+        
+        nextBtn.addEventListener('click', () => {
+            getRandomWord();
+        });
+
+        // 初始化应用
+        init();
+        
+        // 添加键盘快捷键支持
+        document.addEventListener('keydown', (e) => {
+            // 空格键翻转卡片
+            if (e.code === 'Space') {
+                e.preventDefault();
+                flipCard();
+            }
+            
+            // 回车键下一个单词
+            if (e.code === 'Enter') {
+                e.preventDefault();
+                getRandomWord();
+            }
+        });
+    </script>
+</body>
+</html>
